@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator json {
+  provider = "prisma-json-types-generator"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  role         UserRole
+  contactId    String   @unique
+  contact      Contact  @relation(fields: [contactId], references: [id])
+
+  sessions Session[]
+}
+
+enum UserRole {
+  root
+  admin
+  basic
+}
+
+model Session {
+  id     String  @id
+  userId String
+  user   User    @relation(fields: [userId], references: [id])
+  orgId  String?
+  org    Org?    @relation(fields: [orgId], references: [id])
+
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model Contact {
+  id String @id @default(cuid())
+
+  user User?
+
+  // TODO: CONTACT PERMISSIONS SYSTEM
+  // orgId Int
+  // org Org @relation(fields: [orgId], references: [id])
+
+  firstName        String
+  lastName         String
+  email            String?
+  phone            String?
+  city             String?
+  zipCode          String?
+  street           String?
+  birthday         DateTime?
+  birthdayAsString String?
+  gender           ContactGender?
+
+  isInvitation Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  logs    Log[]
+  members Member[]
+}
+
+enum ContactGender {
+  male
+  female
+  other
+}
+
+model Member {
+  id String @id @default(cuid())
+
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  orgId String
+  org   Org    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  role MemberRole
+
+  logsRelated Log[] @relation(name: "logMember")
+  logsCreated Log[] @relation(name: "logCreatedBy")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, contactId])
+}
+
+enum MemberRole {
+  admin
+  basic
+}
+
+model Org {
+  id   String @id @default(cuid())
+  name String @unique
+
+  members    Member[]
+  logs       Log[]    @relation(name: "logOrg")
+  logsExtern Log[]    @relation(name: "logOrgTo")
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sessions  Session[]
+}
+
+model Log {
+  id String @id @default(cuid())
+
+  type LogType
+  /// [JsonLogData]
+  data Json
+
+  orgId       String
+  org         Org      @relation(fields: [orgId], references: [id], name: "logOrg")
+  orgToId     String?
+  orgTo       Org?     @relation(fields: [orgToId], references: [id], name: "logOrgTo")
+  contactId   String?
+  contact     Contact? @relation(fields: [contactId], references: [id])
+  memberId    String?
+  member      Member?  @relation(fields: [memberId], references: [id], name: "logMember", onDelete: SetNull)
+  createdById String?
+  createdBy   Member?  @relation(fields: [createdById], references: [id], name: "logCreatedBy", onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum LogType {
+  org_create
+  org_update
+  member_create
+  member_update
+  member_delete
+  invitation_declined
+  invitation_accept
+  message_create
+}
