@@ -29,7 +29,7 @@ export const load = async ({ url, locals }) => {
 	}
 
 	async function handleOrgIdParam() {
-		const query = parseQuery(url, { orgId: z.coerce.number().optional() })
+		const query = parseQuery(url, { orgId: z.string().optional() })
 		if (query.orgId && query.orgId !== orgId) {
 			await prisma.session.update({
 				where: { id: sessionId },

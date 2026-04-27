@@ -19,7 +19,7 @@ type APIServer = {
 
 const apiServer = {
 	org: {
-		schemaQuery: { search: z.string().default(''), excludeOrgId: z.coerce.number().optional() },
+		schemaQuery: { search: z.string().default(''), excludeOrgId: z.string().optional() },
 		getData: ({ search, take, skip, excludeOrgId }) =>
 			prisma.org.findMany({
 				where: { name: { contains: search }, id: { not: excludeOrgId } },

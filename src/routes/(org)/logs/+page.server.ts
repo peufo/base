@@ -18,8 +18,8 @@ export const load = async ({ parent }) => {
 }
 
 const schemaMessage = {
-	memberId: z.coerce.number().optional(),
-	contactId: z.coerce.number().optional(),
+	memberId: z.string().optional(),
+	contactId: z.string().optional(),
 	message: z.string()
 }
 

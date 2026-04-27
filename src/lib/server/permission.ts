@@ -2,13 +2,16 @@ import { error } from '@sveltejs/kit'
 import { prisma } from '$lib/server/db'
 import { useLogger } from '$lib/server/logs/logger'
 
-function permissionSession(locals: App.Locals) {
-	if (!locals.session) error(401)
-	return locals.session
+function permissionSession({ session, user }: App.Locals) {
+	if (!session || !user) error(401)
+	return { session, user }
 }
 
 async function permissionMember(locals: App.Locals) {
-	const { user, orgId, id: sessionId } = permissionSession(locals)
+	const {
+		user,
+		session: { orgId, id: sessionId }
+	} = permissionSession(locals)
 	if (!orgId) {
 		error(401, `session.OrgId need to be defined`)
 	}

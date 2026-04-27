@@ -1,8 +1,7 @@
 import { prisma } from '$lib/server/db'
 import { getLogs } from '$lib/server/logs/getLogs'
 
-export const load = async ({ params, parent }) => {
-	const contactId = +params.contactId
+export const load = async ({ params: { contactId }, parent }) => {
 	const { org } = await parent()
 
 	const member = await prisma.member.findUniqueOrThrow({

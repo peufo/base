@@ -10,7 +10,7 @@ export type LogDataMap = { [T in LogType]: LogData<T> }
 type LogDataOutput<Data> = Omit<Prisma.LogUncheckedCreateInput, 'type' | 'data'> & { data: Data }
 
 const transformLogDataMap = {
-	org_create: (org: Org, createdById: number) => ({ orgId: org.id, data: org, createdById }),
+	org_create: (org: Org, createdById: string) => ({ orgId: org.id, data: org, createdById }),
 	org_update: (update: LogUpdate<Org>) => ({
 		orgId: update.after.id,
 		data: update
@@ -49,7 +49,7 @@ const transformLogDataMap = {
 	[T in LogType]: (...args: any[]) => LogDataOutput<unknown>
 }
 
-export function useLogger(memberId: number | null = null) {
+export function useLogger(memberId: string | null = null) {
 	async function logger<T extends LogType>(logType: T, ...args: LogDataInput<T>) {
 		// @ts-ignore
 		const data = transformLogDataMap[logType](...args)

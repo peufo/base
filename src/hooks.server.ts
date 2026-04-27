@@ -1,22 +1,18 @@
 import type { Handle } from '@sveltejs/kit'
-import * as auth from '$lib/server/auth'
+import { auth } from '$lib/server/auth'
 import { sequence } from '@sveltejs/kit/hooks'
+import { svelteKitHandler } from 'better-auth/svelte-kit'
+import { building } from '$app/environment'
 
 const handleAuth: Handle = async ({ event, resolve }) => {
-	const sessionToken = event.cookies.get(auth.sessionCookieName)
-	if (!sessionToken) {
-		event.locals.session = null
-		return resolve(event)
+	const session = await auth.api.getSession({
+		headers: event.request.headers
+	})
+	if (session) {
+		event.locals.session = session.session
+		event.locals.user = session.user
 	}
-	const session = await auth.validateSessionToken(sessionToken)
-	if (!session) {
-		auth.deleteSessionTokenCookie(event)
-		return resolve(event)
-	}
-	auth.setSessionTokenCookie(event, sessionToken, session.expiresAt)
-
-	event.locals.session = session
-	return resolve(event)
+	return svelteKitHandler({ event, resolve, auth, building })
 }
 
 export const handle: Handle = sequence(handleAuth)

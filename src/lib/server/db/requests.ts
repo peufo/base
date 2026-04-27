@@ -12,7 +12,7 @@ export function getInvitations(userEmail: string) {
 	})
 }
 
-export function getUserBasic(userId: number): Promise<UserBasic> {
+export function getUserBasic(userId: string): Promise<UserBasic> {
 	return prisma.user.findUniqueOrThrow({
 		where: { id: userId },
 		select: {

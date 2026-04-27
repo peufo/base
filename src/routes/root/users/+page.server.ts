@@ -20,7 +20,7 @@ export const actions = {
 		console.log('TODO: is a good idea ?')
 	},
 	user_update: formAction(
-		{ id: z.coerce.number(), role: z.enum(['admin', 'basic']) },
+		{ id: z.string(), role: z.enum(['admin', 'basic']) },
 		async ({ locals, data }) => {
 			permission.user.root(locals)
 

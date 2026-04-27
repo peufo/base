@@ -11,15 +11,21 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  role         UserRole
-  contactId    String   @unique
-  contact      Contact  @relation(fields: [contactId], references: [id])
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime @db.Timestamp(3)
+  updatedAt     DateTime @db.Timestamp(3)
 
-  sessions Session[]
+  role      UserRole
+  contactId String    @unique
+  contact   Contact   @relation(fields: [contactId], references: [id])
+  sessions  Session[]
+  accounts  Account[]
+
+  @@map("user")
 }
 
 enum UserRole {
@@ -29,24 +35,56 @@ enum UserRole {
 }
 
 model Session {
-  id     String  @id
-  userId String
-  user   User    @relation(fields: [userId], references: [id])
-  orgId  String?
-  org    Org?    @relation(fields: [orgId], references: [id])
+  id        String   @id
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  token     String   @unique
+  expiresAt DateTime @db.Timestamp(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @db.Timestamp(3)
+  updatedAt DateTime @db.Timestamp(3)
 
-  createdAt DateTime @default(now())
-  expiresAt DateTime
+  orgId String?
+  org   Org?    @relation(fields: [orgId], references: [id])
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  user                  User      @relation(fields: [userId], references: [id])
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  accessTokenExpiresAt  DateTime? @db.Timestamp(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamp(3)
+  scope                 String?
+  idToken               String?
+  password              String?
+  createdAt             DateTime  @db.Timestamp(3)
+  updatedAt             DateTime  @db.Timestamp(3)
+
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamp(3)
+  createdAt  DateTime @db.Timestamp(3)
+  updatedAt  DateTime @db.Timestamp(3)
+
+  @@map("verification")
 }
 
 model Contact {
   id String @id @default(cuid())
 
   user User?
-
-  // TODO: CONTACT PERMISSIONS SYSTEM
-  // orgId Int
-  // org Org @relation(fields: [orgId], references: [id])
 
   firstName        String
   lastName         String

@@ -56,7 +56,7 @@ export const actions = {
 	}),
 	member_update: formAction(
 		{
-			id: z.coerce.number(),
+			id: z.string(),
 			...schemaCreate
 		},
 		async ({ data, locals }) => {
@@ -79,7 +79,7 @@ export const actions = {
 			await logger('member_update', { before, after })
 		}
 	),
-	member_delete: formAction({ id: z.coerce.number() }, async ({ data, locals, params }) => {
+	member_delete: formAction({ id: z.string() }, async ({ data, locals, params }) => {
 		const { logger, ...member } = await permission.member.admin(locals)
 		if (member.id === data.id) {
 			error(403, 'You cannot remove yourself')

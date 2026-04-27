@@ -7,11 +7,11 @@ export type CombinedFuseResult<T> = {
 	matches: FuseResultMatch[]
 }
 
-export function multiTokenFuseSearch<T extends { id: number }>(
+export function multiTokenFuseSearch<T extends { id: string }>(
 	fuse: Fuse<T>,
 	tokens: string[]
 ): CombinedFuseResult<T>[] {
-	const resultsMap = new Map<number, CombinedFuseResult<T>>()
+	const resultsMap = new Map<string, CombinedFuseResult<T>>()
 
 	for (const token of tokens) {
 		const results = fuse.search(token)

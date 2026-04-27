@@ -3,7 +3,7 @@ import { toast } from 'svelte-sonner'
 import { parse } from 'devalue'
 
 export type API = {
-	org: { data: Org[]; query: { search: string; excludeOrgId?: number } }
+	org: { data: Org[]; query: { search: string; excludeOrgId?: string } }
 	contact: { data: Contact[]; query: { search: string } }
 }
 

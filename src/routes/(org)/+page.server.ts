@@ -6,12 +6,13 @@ import type { ShapeOf } from '$lib/server/schema.js'
 import type { Contact, Prisma } from '@prisma/client'
 import { logger } from '$lib/server/logs/logger'
 import { redirect } from '@sveltejs/kit'
+import { auth } from '$lib/server/auth.js'
 
 export const load = () => {
 	redirect(302, `/logs`)
 }
 
-const schemaId = { id: z.coerce.number() }
+const schemaId = { id: z.string() }
 const schemaCreate = {
 	name: z.string().min(3).max(32)
 } satisfies ShapeOf<Prisma.OrgUncheckedCreateInput>
@@ -21,7 +22,7 @@ export const actions = {
 	org_create: formAction(
 		schemaCreate,
 		async ({ data, locals }) => {
-			const { user, ...session } = permission.user.admin(locals)
+			const { user } = permission.user.admin(locals)
 			const {
 				members: [admin],
 				...org
@@ -38,10 +39,7 @@ export const actions = {
 				include: { members: { select: { id: true } } }
 			})
 			await logger('org_create', org, admin.id)
-			await prisma.session.update({
-				where: { id: session.id },
-				data: { orgId: org.id }
-			})
+			await auth.api.updateSession({ body: { orgId: org.id } })
 			return org
 		},
 		{
