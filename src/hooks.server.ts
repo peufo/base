@@ -1,5 +1,5 @@
 import { type Handle } from '@sveltejs/kit'
-import { auth } from '$lib/server/auth'
+import { auth, updateSession } from '$lib/server/auth'
 import { prisma } from '$lib/server/db'
 import { sequence } from '@sveltejs/kit/hooks'
 import { svelteKitHandler } from 'better-auth/svelte-kit'
@@ -18,10 +18,7 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 				where: { contact: { user: { id: session.user.id } } }
 			})
 			if (member?.orgId) {
-				await auth.api.updateSession({
-					headers: event.request.headers,
-					body: { orgId: member.orgId }
-				})
+				await updateSession({ orgId: member.orgId })
 				event.locals.session.orgId = member.orgId
 			}
 		}

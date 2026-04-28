@@ -37,20 +37,7 @@ export const auth = betterAuth({
 	}
 })
 
-// export async function createSession(token: string, userId: number) {
-// 	const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)))
-
-// 	// TODO: select the prefered org instead the first ?
-// 	const member = await prisma.member.findFirst({ where: { contact: { user: { id: userId } } } })
-// 	const orgId = member?.orgId
-// 	const session = await prisma.session.create({
-// 		data: {
-// 			id: sessionId,
-// 			userId,
-// 			expiresAt: new Date(Date.now() + DAY_IN_MS * 30),
-// 			orgId
-// 		}
-// 	})
-
-// 	return session
-// }
+export async function updateSession(body: { orgId?: string }) {
+	const event = getRequestEvent()
+	return auth.api.updateSession({ headers: event.request.headers, body })
+}

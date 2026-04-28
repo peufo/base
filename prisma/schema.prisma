@@ -46,7 +46,7 @@ model Session {
   updatedAt DateTime @db.Timestamp(3)
 
   orgId String?
-  org   Org?    @relation(fields: [orgId], references: [id])
+  org   Org?    @relation(fields: [orgId], references: [id], onDelete: SetNull)
 
   @@map("session")
 }
@@ -158,7 +158,7 @@ model Log {
   data Json
 
   orgId       String
-  org         Org      @relation(fields: [orgId], references: [id], name: "logOrg")
+  org         Org      @relation(fields: [orgId], references: [id], name: "logOrg", onDelete: Cascade)
   orgToId     String?
   orgTo       Org?     @relation(fields: [orgToId], references: [id], name: "logOrgTo")
   contactId   String?

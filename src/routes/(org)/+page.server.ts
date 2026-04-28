@@ -6,7 +6,7 @@ import type { ShapeOf } from '$lib/server/schema.js'
 import type { Contact, Prisma } from '@prisma/client'
 import { logger } from '$lib/server/logs/logger'
 import { redirect } from '@sveltejs/kit'
-import { auth } from '$lib/server/auth.js'
+import { auth, updateSession } from '$lib/server/auth'
 
 export const load = () => {
 	redirect(302, `/logs`)
@@ -39,7 +39,7 @@ export const actions = {
 				include: { members: { select: { id: true } } }
 			})
 			await logger('org_create', org, admin.id)
-			await auth.api.updateSession({ body: { orgId: org.id } })
+			await updateSession({ orgId: org.id })
 			return org
 		},
 		{
@@ -61,11 +61,8 @@ export const actions = {
 	}),
 	org_switch: formAction(
 		{ orgId: z.string(), redirectTo: z.string().optional() },
-		async ({ event, data }) => {
-			await auth.api.updateSession({
-				headers: event.request.headers,
-				body: { orgId: data.orgId }
-			})
+		async ({ data }) => {
+			await updateSession({ orgId: data.orgId })
 			return data.redirectTo
 		},
 		{ redirectTo: (res) => res || '/' }

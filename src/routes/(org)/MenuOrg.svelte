@@ -12,11 +12,10 @@
 	import type { LayoutData } from './$types'
 	import { optionsMemberRole } from '$lib/selectOptions'
 	import { toast } from 'svelte-sonner'
-	import { page } from '$app/state'
 
 	let { data }: { data: LayoutData } = $props()
-
 	let { org, userMembers, invitations } = $derived(data)
+	let dropdown = $state<DropDown>()
 
 	let minWidth = $state(0)
 
@@ -24,11 +23,17 @@
 		onSuccess(action) {
 			if (action.searchParams.has('/invitation_declined')) toast.success('Invitation déclinée')
 			if (action.searchParams.has('/invitation_accept')) toast.success('Invitation acceptée')
+			if (action.searchParams.has('/org_switch')) dropdown?.hide()
 		}
 	})
 </script>
 
-<DropDown class="border-input" hideOnBlur tippyProps={{ placement: 'right-start' }}>
+<DropDown
+	bind:this={dropdown}
+	class="border-input"
+	hideOnBlur
+	tippyProps={{ placement: 'right-start' }}
+>
 	<button slot="activator" class="btn btn-ghost w-full relative" bind:clientWidth={minWidth}>
 		<SchoolIcon class="h-5" />
 		<span>{org.name}</span>

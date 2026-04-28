@@ -81,7 +81,7 @@
 	{disabled}
 	createUrl={addCreateButton ? $urlParam.with({ form_member: '{}' }) : ''}
 	dropdownProps={{
-		classWrapper: 'z-50 w-full max-w-80 max-h-none',
+		classWrapper: 'z-20 w-full max-w-80 max-h-none',
 		tippyProps: { animation: false }
 	}}
 	shortcutKey={focusShortcutEnable ? '⌘ K' : undefined}
