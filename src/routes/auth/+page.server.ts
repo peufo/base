@@ -28,8 +28,6 @@ export const actions = {
 	login: formAction(
 		shemaLogin,
 		async ({ data }) => {
-			// const session = await auth.createSession(sessionToken, user.id)
-			// TODO: how to set initial orgId
 			await auth.api.signInEmail({
 				body: {
 					...data,
@@ -47,7 +45,6 @@ export const actions = {
 				data: { email, ...contactData }
 			})
 
-			// TODO: how to set initial orgId
 			await auth.api.signUpEmail({
 				body: {
 					name: contactData.firstName,

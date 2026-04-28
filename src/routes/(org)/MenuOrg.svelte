@@ -12,6 +12,7 @@
 	import type { LayoutData } from './$types'
 	import { optionsMemberRole } from '$lib/selectOptions'
 	import { toast } from 'svelte-sonner'
+	import { page } from '$app/state'
 
 	let { data }: { data: LayoutData } = $props()
 
@@ -21,11 +22,8 @@
 
 	const { enhance } = useForm({
 		onSuccess(action) {
-			if (action.searchParams.has('/invitation_declined')) {
-				toast.success('Invitation déclinée')
-			} else {
-				toast.success('Invitation acceptée')
-			}
+			if (action.searchParams.has('/invitation_declined')) toast.success('Invitation déclinée')
+			if (action.searchParams.has('/invitation_accept')) toast.success('Invitation acceptée')
 		}
 	})
 </script>
@@ -86,13 +84,15 @@
 		{#each userMembers as member}
 			<div class="flex gap-1">
 				<li class="grow">
-					<a
-						href={fromStore(urlParam).current.with({ orgId: member.org.id })}
-						class="grow {org.id === member.orgId ? 'menu-active' : ''}"
-						data-sveltekit-preload-data="off"
-					>
-						{member.org.name}
-					</a>
+					<form method="post" action="/?/org_switch" use:enhance class="contents">
+						<input type="hidden" name="orgId" value={member.org.id} />
+						<button
+							type="submit"
+							class="w-full text-left menu-item {org.id === member.orgId ? 'menu-active' : ''}"
+						>
+							{member.org.name}
+						</button>
+					</form>
 				</li>
 				{#if member.role === 'admin'}
 					<a

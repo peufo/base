@@ -1,0 +1,44 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "SvelteKit: Server (SSR)",
+			"type": "node",
+			"request": "launch",
+			"program": "${workspaceFolder}/node_modules/vite/bin/vite.js",
+			"runtimeArgs": ["--inspect"],
+			"args": ["dev"],
+			"console": "integratedTerminal",
+			"internalConsoleOptions": "neverOpen",
+			"skipFiles": ["<node_internals>/**"],
+			"env": {
+				"NODE_ENV": "development"
+			}
+		},
+		{
+			"name": "SvelteKit: Attach to server",
+			"type": "node",
+			"request": "attach",
+			"port": 9229,
+			"skipFiles": ["<node_internals>/**"],
+			"restart": true
+		},
+		{
+			"name": "SvelteKit: Client (Chrome)",
+			"type": "chrome",
+			"request": "launch",
+			"url": "http://localhost:5173",
+			"webRoot": "${workspaceFolder}"
+		}
+	],
+	"compounds": [
+		{
+			"name": "SvelteKit: Full stack",
+			"configurations": [
+				"SvelteKit: Server (SSR)",
+				"SvelteKit: Client (Chrome)"
+			],
+			"stopAll": true
+		}
+	]
+}

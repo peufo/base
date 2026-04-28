@@ -59,6 +59,17 @@ export const actions = {
 		await permission.member.admin(locals)
 		await prisma.org.delete({ where: { id: data.id } })
 	}),
+	org_switch: formAction(
+		{ orgId: z.string(), redirectTo: z.string().optional() },
+		async ({ event, data }) => {
+			await auth.api.updateSession({
+				headers: event.request.headers,
+				body: { orgId: data.orgId }
+			})
+			return data.redirectTo
+		},
+		{ redirectTo: (res) => res || '/' }
+	),
 	invitation_declined: formAction(schemaId, async ({ data, locals }) => {
 		const { user } = permission.user.basic(locals)
 		return prisma.contact.update({

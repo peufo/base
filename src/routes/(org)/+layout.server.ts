@@ -1,13 +1,10 @@
 import { prisma, getInvitations, getUserBasic } from '$lib/server/db'
 import { permission } from '$lib/server/permission.js'
 import { useFormData } from '$lib/server/useFormData'
-import { error, redirect } from '@sveltejs/kit'
-import { parseQuery } from 'fuma/server'
-import z from 'zod'
+import { error } from '@sveltejs/kit'
 
 export const load = async ({ url, locals }) => {
-	const { orgId, contactId, user, sessionId } = await permission.member.basic(locals)
-	await handleOrgIdParam()
+	const { orgId, contactId, user } = await permission.member.basic(locals)
 	const userMembers = await prisma.member.findMany({
 		where: { contactId },
 		include: { org: true }
@@ -26,18 +23,5 @@ export const load = async ({ url, locals }) => {
 				include: { contact: { include: { user: { select: { id: true } } } } }
 			})
 		)
-	}
-
-	async function handleOrgIdParam() {
-		const query = parseQuery(url, { orgId: z.string().optional() })
-		if (query.orgId && query.orgId !== orgId) {
-			await prisma.session.update({
-				where: { id: sessionId },
-				data: { orgId: query.orgId }
-			})
-			url.searchParams.delete('orgId')
-			url.searchParams.set('invalidateAll', '1')
-			redirect(302, url)
-		}
 	}
 }

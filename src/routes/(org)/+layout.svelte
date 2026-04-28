@@ -4,14 +4,6 @@
 	import DrawerMember from './DrawerMember.svelte'
 
 	let { children, data } = $props()
-
-	afterNavigate(async (navigation) => {
-		const url = navigation.to?.url
-		if (url?.searchParams.has('invalidateAll')) {
-			url.searchParams.delete('invalidateAll')
-			await goto(url, { replaceState: true, invalidateAll: true })
-		}
-	})
 </script>
 
 <svelte:head>
