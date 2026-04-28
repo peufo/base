@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { afterNavigate, goto } from '$app/navigation'
 	import Sidebar from './Sidebar.svelte'
 	import DrawerMember from './DrawerMember.svelte'
 

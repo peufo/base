@@ -23,7 +23,7 @@
 	<div class="border border-input rounded bg-base-100 relative">
 		<MarkdownEdit bind:value={message} placeholder="Rediger un message dans {title}" />
 
-		<form action="/{page.data.org?.id}/logs?/message_create" method="post" use:enhance>
+		<form action="/logs?/message_create" method="post" use:enhance>
 			<input type="hidden" name="message" value={message} />
 			{#if page.data.member}
 				<input type="hidden" name="memberId" value={page.data.member.id} />
